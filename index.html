@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสั่งซื้อ POPME Popcorn</title>
+    <!-- Tailwind CSS for modern and responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Comfortaa -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Prompt', 'Comfortaa', sans-serif;
+            background-color: #fefaf6;
+        }
+        .brand-font {
+            font-family: 'Comfortaa', 'Prompt', sans-serif;
+        }
+        /* Custom scrollbar for better UI */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff823a;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12">
+
+    <!-- Header Banner -->
+    <header class="bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 text-white py-8 px-4 shadow-lg text-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white to-transparent"></div>
+        <div class="relative z-10">
+            <h1 class="brand-font text-5xl font-bold tracking-wider mb-2">POPME</h1>
+            <p class="text-lg font-light tracking-wide bg-black/20 inline-block px-4 py-1 rounded-full">🍿 ระบบสั่งซื้อป๊อปคอร์นออนไลน์</p>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 mt-8">
+        <form id="orderForm" onsubmit="handleFormSubmit(event)" class="space-y-8">
+            
+            <!-- ส่วนที่ 1: ข้อมูลผู้สั่งซื้อ -->
+            <section class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-orange-100">
+                <div class="flex items-center gap-3 mb-6 border-b border-orange-50 pb-4">
+                    <span class="bg-orange-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">1</span>
+                    <h2 class="text-xl font-bold text-gray-800">ข้อมูลผู้สั่งซื้อ</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2" for="fullname">
+                            ชื่อ-นามสกุล <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="fullname" required 
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                                placeholder="กรอกชื่อและนามสกุลของคุณ">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2" for="phone">
+                            เบอร์โทรศัพท์ <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                                <i class="fa-solid fa-phone"></i>
+                            </span>
+                            <input type="tel" id="phone" required pattern="[0-9]{9,10}"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                                placeholder="เช่น 0812345678">
+                        </div>
+                    </div>
+                    
+                    <div class="md:col-span-2">
+                        <label class="block text-gray-700 font-medium mb-2" for="address">
+                            ที่อยู่สำหรับการจัดส่ง <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute top-3 left-3 text-gray-400">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </span>
+                            <textarea id="address" required rows="3"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                                placeholder="บ้านเลขที่, ถนน, ตำบล, อำเภอ, จังหวัด, รหัสไปรษณีย์"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ส่วนที่ 2: เลือกรายการสินค้า -->
+            <section class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-orange-100">
+                <div class="flex items-center gap-3 mb-6 border-b border-orange-50 pb-4">
+                    <span class="bg-orange-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">2</span>
+                    <h2 class="text-xl font-bold text-gray-800">เลือกความอร่อยที่คุณต้องการ</h2>
+                </div>
+
+                <!-- กลุ่ม 50 บาท -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between mb-4 bg-amber-50 p-3 rounded-xl">
+                        <h3 class="font-bold text-amber-800 text-lg">🍿 เมนูคลาสสิก (ซองละ 50 บาท)</h3>
+                        <span class="text-xs bg-amber-200 text-amber-900 px-2 py-1 rounded-md font-semibold">คุ้มค่าสุดๆ</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="tier50">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- กลุ่ม 60 บาท -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between mb-4 bg-orange-50 p-3 rounded-xl">
+                        <h3 class="font-bold text-orange-800 text-lg">🧀 เมนูพรีเมียมชีส (ซองละ 60 บาท)</h3>
+                        <span class="text-xs bg-orange-200 text-orange-900 px-2 py-1 rounded-md font-semibold">ชีสเน้นๆ</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="tier60">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- กลุ่ม 70 บาท -->
+                <div>
+                    <div class="flex items-center justify-between mb-4 bg-red-50 p-3 rounded-xl">
+                        <h3 class="font-bold text-red-800 text-lg">🍫 เมนูกูร์เมต์เคลือบเข้มข้น (ซองละ 70 บาท)</h3>
+                        <span class="text-xs bg-red-200 text-red-900 px-2 py-1 rounded-md font-semibold">เข้มข้นพิเศษ</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="tier70">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ส่วนที่ 3: สรุปยอดและชำระเงิน -->
+            <section class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-orange-100">
+                <div class="flex items-center gap-3 mb-6 border-b border-orange-50 pb-4">
+                    <span class="bg-orange-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">3</span>
+                    <h2 class="text-xl font-bold text-gray-800">สรุปยอดสั่งซื้อและการชำระเงิน</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- รายการบิลคำนวณเงิน -->
+                    <div class="bg-orange-50/50 rounded-2xl p-6 border border-orange-100 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-gray-800 mb-4 text-lg border-b border-orange-200/50 pb-2">รายละเอียดค่าใช้จ่าย</h3>
+                            <div class="space-y-3" id="invoiceDetails">
+                                <div class="text-gray-500 text-center py-6">ยังไม่มีการเลือกสินค้า</div>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-orange-200/50 pt-4 mt-6">
+                            <div class="flex justify-between items-center text-xl font-bold text-gray-900">
+                                <span>ยอดรวมสุทธิ:</span>
+                                <span class="text-orange-600" id="grandTotalText">0 บาท</span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2 text-right">* ค่าจัดส่งเหมาจ่าย 40 บาท (สั่งซื้อครบ 300 บาท ส่งฟรี!)</p>
+                        </div>
+                    </div>
+
+                    <!-- ช่องทางการโอนเงิน -->
+                    <div class="space-y-6">
+                        <div class="bg-white border-2 border-dashed border-orange-200 rounded-2xl p-5 text-center">
+                            <h4 class="font-bold text-gray-800 mb-2">ข้อมูลบัญชีธนาคาร</h4>
+                            <div class="inline-block bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm font-bold mb-3">
+                                ธนาคารกสิกรไทย (K-Bank)
+                            </div>
+                            <p class="text-xl font-semibold text-gray-800 tracking-wider">012-3-45678-9</p>
+                            <p class="text-sm text-gray-600 mt-1">ชื่อบัญชี: บจก. ป็อปมี ป็อปคอร์น ประเทศไทย</p>
+                            
+                            <!-- QR Code Scan Mock -->
+                            <div class="mt-4 flex justify-center">
+                                <div class="bg-gray-100 w-36 h-36 rounded-xl flex flex-col items-center justify-center border border-gray-200 p-2">
+                                    <!-- QR Generator API Mock -->
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=PP_POPME_PAYMENT" alt="QR Code Payment" class="w-full h-full object-contain">
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-2">สแกนเพื่อโอนเงินเข้าระบบ</p>
+                        </div>
+
+                        <!-- อัปโหลดสลิป -->
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">
+                                แนบหลักฐานการโอนเงิน (สลิป) <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative border-2 border-dashed border-gray-300 rounded-xl px-4 py-6 text-center hover:bg-gray-50 transition cursor-pointer" id="dropzone">
+                                <input type="file" id="slipUpload" required accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="previewSlip(event)">
+                                <div class="space-y-2" id="uploadPrompt">
+                                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-gray-400"></i>
+                                    <p class="text-sm text-gray-600">กดเพื่อเลือกภาพสลิป หรือลากไฟล์มาวางที่นี่</p>
+                                    <p class="text-xs text-gray-400">รองรับไฟล์ภาพ JPG, PNG</p>
+                                </div>
+                                <div id="previewContainer" class="hidden">
+                                    <img id="slipPreview" class="max-h-40 mx-auto rounded-lg shadow-sm" src="#" alt="Slip Preview">
+                                    <button type="button" onclick="removeSlip(event)" class="mt-2 text-sm text-red-500 hover:underline"><i class="fa-solid fa-trash-can mr-1"></i> ลบรูปภาพ</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ปุ่มส่งคำสั่งซื้อ -->
+            <div class="text-center">
+                <button type="submit" class="bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white font-bold text-lg px-12 py-4 rounded-full shadow-lg transform hover:-translate-y-0.5 active:translate-y-0 transition-all w-full md:w-auto">
+                    <i class="fa-solid fa-paper-plane mr-2"></i> ยืนยันการสั่งซื้อป๊อปคอร์น
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <!-- Modal สรุปออเดอร์สำเร็จ -->
+    <div id="successModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl relative animate-bounce-short">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-3">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800">สั่งซื้อเสร็จเรียบร้อย!</h3>
+                <p class="text-gray-500 text-sm mt-1">ขอบคุณที่ร่วมเป็นส่วนหนึ่งของความอร่อยกับเรา</p>
+            </div>
+
+            <!-- กล่องสรุปรายละเอียดที่จะส่งต่อ -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-semibold text-slate-500">ข้อมูลการสั่งซื้อที่จะคัดลอก:</span>
+                    <button onclick="copyToClipboard()" class="text-xs text-orange-600 hover:text-orange-700 font-bold flex items-center gap-1">
+                        <i class="fa-regular fa-copy"></i> คัดลอกข้อความ
+                    </button>
+                </div>
+                <textarea id="copyTextarea" readonly class="w-full h-48 bg-white border border-slate-100 rounded-xl p-3 text-sm font-mono text-gray-700 focus:outline-none resize-none"></textarea>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="closeModalAndReset()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl transition-all">
+                    กลับหน้าหลัก / สั่งใหม่อีกครั้ง
+                </button>
+                <p class="text-center text-xs text-gray-400">คุณสามารถส่งข้อความที่คัดลอกให้ร้านค้าผ่านทาง LINE หรือบันทึกเก็บไว้ได้เลยครับ</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS สำหรับการคำนวณและประมวลผลระบบ -->
+    <script>
+        // รายการสินค้าตามรูปภาพ image.png
+        const products = [
+            // 50 บาท
+            { id: 'classic_butter', nameEn: 'Original Butter', nameTh: 'เนยดั้งเดิม', price: 50, tier: 50 },
+            { id: 'classic_sweet', nameEn: 'Golden Sweet', nameTh: 'โกลเด้น สวีต', price: 50, tier: 50 },
+            { id: 'classic_sour', nameEn: 'Sour Cream & Onion', nameTh: 'ซาวครีมหัวหอม', price: 50, tier: 50 },
+            { id: 'classic_nori', nameEn: 'Nori Seaweed', nameTh: 'โนริสาหร่าย', price: 50, tier: 50 },
+            { id: 'classic_wasabi', nameEn: 'Wasabi', nameTh: 'วาซาบิ', price: 50, tier: 50 },
+            { id: 'classic_bbq', nameEn: 'BBQ', nameTh: 'บาร์บีคิว', price: 50, tier: 50 },
+            { id: 'classic_mala', nameEn: 'MALA', nameTh: 'หม่าล่า', price: 50, tier: 50 },
+            { id: 'classic_basil', nameEn: 'Basil Prawns', nameTh: 'กะเพรากุ้ง', price: 50, tier: 50 },
+            { id: 'classic_kimchi', nameEn: 'Kimchi', nameTh: 'กิมจิ', price: 50, tier: 50 },
+            // 60 บาท
+            { id: 'premium_american', nameEn: 'American Cheese', nameTh: 'อเมริกันชีส', price: 60, tier: 60 },
+            { id: 'premium_cinema', nameEn: 'Cinema Cheese', nameTh: 'ชีสโรงหนัง', price: 60, tier: 60 },
+            { id: 'premium_bacon', nameEn: 'Bacon Cheese', nameTh: 'เบคอนชีส', price: 60, tier: 60 },
+            { id: 'premium_truffle', nameEn: 'Truffle', nameTh: 'เห็ดทรัฟเฟิล', price: 60, tier: 60 },
+            // 70 บาท
+            { id: 'gourmet_caramel', nameEn: 'Caramel', nameTh: 'คาราเมล', price: 70, tier: 70 },
+            { id: 'gourmet_chocolate', nameEn: 'Chocolate', nameTh: 'ช็อกโกแลต', price: 70, tier: 70 }
+        ];
+
+        // ตัวแปรเก็บจำนวนของแต่ละชิ้น { productId: quantity }
+        let cart = {};
+
+        // เริ่มต้นเรนเดอร์เมนูต่างๆ ลงหน้าฟอร์ม
+        function initMenu() {
+            const container50 = document.getElementById('tier50');
+            const container60 = document.getElementById('tier60');
+            const container70 = document.getElementById('tier70');
+
+            products.forEach(p => {
+                cart[p.id] = 0; // ตั้งค่าเริ่มต้นให้เป็น 0
+                
+                // รูปแบบการ์ดสินค้า
+                const cardHTML = `
+                    <div class="bg-white border border-gray-100 rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-all duration-200">
+                        <div class="mb-3">
+                            <span class="text-xs font-bold text-orange-500 tracking-wide uppercase bg-orange-50 px-2 py-0.5 rounded-full inline-block mb-1">${p.nameEn}</span>
+                            <h4 class="font-bold text-gray-800 text-base">${p.nameTh}</h4>
+                        </div>
+                        <div class="flex items-center justify-between mt-2 pt-2 border-t border-gray-50">
+                            <span class="text-lg font-bold text-orange-600">${p.price}.-</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="adjustQty('${p.id}', -1)" class="w-8 h-8 rounded-full border border-gray-200 text-gray-600 flex items-center justify-center hover:bg-orange-50 hover:border-orange-200 active:scale-95 transition-all">-</button>
+                                <span id="qty-${p.id}" class="w-6 text-center font-bold text-gray-800 text-base">0</span>
+                                <button type="button" onclick="adjustQty('${p.id}', 1)" class="w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 active:scale-95 transition-all">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                if (p.tier === 50) container50.innerHTML += cardHTML;
+                else if (p.tier === 60) container60.innerHTML += cardHTML;
+                else if (p.tier === 70) container70.innerHTML += cardHTML;
+            });
+        }
+
+        // ฟังก์ชันปรับลด/เพิ่มจำนวนสินค้า
+        function adjustQty(productId, change) {
+            let currentQty = cart[productId];
+            let newQty = currentQty + change;
+            if (newQty < 0) newQty = 0;
+            
+            cart[productId] = newQty;
+            document.getElementById(`qty-${productId}`).innerText = newQty;
+            
+            // อัปเดตรายการคำนวณเงินเรียลไทม์
+            calculateTotal();
+        }
+
+        // คำนวณเงินทั้งหมดแบบเรียลไทม์
+        function calculateTotal() {
+            const invoiceDetails = document.getElementById('invoiceDetails');
+            const grandTotalText = document.getElementById('grandTotalText');
+            
+            let totalItemsCost = 0;
+            let activeItemsHTML = '';
+            let itemCount = 0;
+
+            products.forEach(p => {
+                const qty = cart[p.id];
+                if (qty > 0) {
+                    const itemCost = p.price * qty;
+                    totalItemsCost += itemCost;
+                    itemCount += qty;
+                    activeItemsHTML += `
+                        <div class="flex justify-between text-sm text-gray-700">
+                            <span>🍿 ${p.nameTh} (${p.nameEn}) x ${qty}</span>
+                            <span class="font-semibold">${itemCost.toLocaleString()} บาท</span>
+                        </div>
+                    `;
+                }
+            });
+
+            if (itemCount === 0) {
+                invoiceDetails.innerHTML = `<div class="text-gray-400 text-center py-6">ยังไม่มีการเลือกสินค้า</div>`;
+                grandTotalText.innerText = `0 บาท`;
+                return { total: 0, delivery: 0, subtotal: 0, items: [] };
+            }
+
+            // คำนวณค่าจัดส่ง (ถ้าเกิน 300 ส่งฟรี, ถ้าน้อยกว่า 300 คิด 40 บาท)
+            const deliveryFee = totalItemsCost >= 300 ? 0 : 40;
+            const grandTotal = totalItemsCost + deliveryFee;
+
+            let deliveryHTML = `
+                <div class="flex justify-between text-sm text-gray-500 border-t border-orange-200/50 pt-2">
+                    <span>ค่าจัดส่ง</span>
+                    <span>${deliveryFee === 0 ? '<span class="text-green-600 font-bold">ฟรี!</span>' : '40 บาท'}</span>
+                </div>
+            `;
+
+            invoiceDetails.innerHTML = `
+                <div class="space-y-2">
+                    ${activeItemsHTML}
+                    ${deliveryHTML}
+                </div>
+            `;
+
+            grandTotalText.innerText = `${grandTotal.toLocaleString()} บาท`;
+            
+            return {
+                total: grandTotal,
+                delivery: deliveryFee,
+                subtotal: totalItemsCost,
+                itemCount: itemCount
+            };
+        }
+
+        // การอัปโหลดรูปและแสดงตัวอย่างสลิป
+        function previewSlip(event) {
+            const input = event.target;
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('slipPreview').src = e.target.result;
+                    document.getElementById('uploadPrompt').classList.add('hidden');
+                    document.getElementById('previewContainer').classList.remove('hidden');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeSlip(event) {
+            event.preventDefault();
+            document.getElementById('slipUpload').value = "";
+            document.getElementById('uploadPrompt').classList.remove('hidden');
+            document.getElementById('previewContainer').classList.add('hidden');
+        }
+
+        // ทำการคลิกส่งแบบฟอร์ม
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            // คำนวณยอดเงินอีกครั้งเพื่อความแน่ใจ
+            const orderCalc = calculateTotal();
+            if (orderCalc.itemCount === 0 || !orderCalc.total) {
+                alert('กรุณาเลือกป๊อปคอร์นอย่างน้อย 1 ซอง ก่อนทำการส่งคำสั่งซื้อครับ');
+                return;
+            }
+
+            // รับข้อมูลลูกค้า
+            const fullname = document.getElementById('fullname').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+
+            // สร้างเลขออเดอร์สุ่มจำลองขึ้นมา
+            const orderId = 'PM-' + Math.floor(Math.random() * 90000 + 10000);
+
+            // ประกอบข้อความสรุปสำหรับส่งต่อ
+            let orderSummaryText = `🎉 [ใบสั่งซื้อ POPME Popcorn]\n`;
+            orderSummaryText += `รหัสสั่งซื้อ: ${orderId}\n`;
+            orderSummaryText += `------------------------------\n`;
+            orderSummaryText += `👤 ผู้สั่งซื้อ: ${fullname}\n`;
+            orderSummaryText += `📞 เบอร์โทร: ${phone}\n`;
+            orderSummaryText += `📍 ที่อยู่จัดส่ง: ${address}\n`;
+            orderSummaryText += `------------------------------\n`;
+            orderSummaryText += `🍿 รายการความอร่อยที่สั่ง:\n`;
+
+            products.forEach(p => {
+                const qty = cart[p.id];
+                if (qty > 0) {
+                    orderSummaryText += `- ${p.nameTh} (${p.nameEn}) จำนวน ${qty} ซอง (${p.price * qty} บาท)\n`;
+                }
+            });
+
+            orderSummaryText += `------------------------------\n`;
+            orderSummaryText += `💵 ยอดรวมสินค้า: ${orderCalc.subtotal} บาท\n`;
+            orderSummaryText += `🚚 ค่าจัดส่ง: ${orderCalc.delivery === 0 ? 'ส่งฟรี!' : '40 บาท'}\n`;
+            orderSummaryText += `💰 ยอดรวมที่ต้องชำระทั้งหมด: ${orderCalc.total} บาท\n`;
+            orderSummaryText += `------------------------------\n`;
+            orderSummaryText += `✅ แนบสลิปเรียบร้อยแล้ว`;
+
+            // นำสรุปที่ได้ไปใส่ไว้ใน Modal สรุปออเดอร์
+            document.getElementById('copyTextarea').value = orderSummaryText;
+
+            // แสดงหน้าต่าง Modal สำเร็จ
+            document.getElementById('successModal').classList.remove('hidden');
+        }
+
+        // คัดลอกสรุปรายการเข้า clipboard
+        function copyToClipboard() {
+            const copyText = document.getElementById("copyTextarea");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); // สำหรับมือถือ
+            navigator.clipboard.writeText(copyText.value);
+            
+            alert("คัดลอกรายละเอียดคำสั่งซื้อไปยัง Clipboard เรียบร้อยแล้ว! สามารถส่งแชทให้แอดมินหรือโพสต์ส่งต่อได้ทันทีครับ");
+        }
+
+        // รีเซ็ตฟอร์มทั้งหมดและปิด Modal
+        function closeModalAndReset() {
+            // ล้างฟอร์ม
+            document.getElementById('orderForm').reset();
+            
+            // ล้าง Cart
+            products.forEach(p => {
+                cart[p.id] = 0;
+                document.getElementById(`qty-${p.id}`).innerText = 0;
+            });
+
+            // รีเซ็ตบิลชำระเงิน
+            calculateTotal();
+
+            // รีเซ็ตการอัปโหลดไฟล์สลิป
+            document.getElementById('uploadPrompt').classList.remove('hidden');
+            document.getElementById('previewContainer').classList.add('hidden');
+
+            // ปิด Modal
+            document.getElementById('successModal').classList.add('hidden');
+            
+            // เลื่อนหน้าจอกลับไปด้านบน
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // รันเมนูทันทีเมื่อเปิดเว็บบราวเซอร์ขึ้นมา
+        window.onload = initMenu;
+    </script>
+</body>
+</html>
+```eof
+
+### สรุปความสามารถที่ใส่ไว้ในระบบหน้าสั่งซื้อนี้:
+1. **ครบถ้วนตามเมนูในรูปภาพ:** ใส่ชื่อสินค้า ภาษาอังกฤษและภาษาไทย พร้อมเรนเดอร์แยกกลุ่มราคา (50.- / 60.- / 70.-) ชัดเจนแบบสวยงาม
+2. **ระบบคำนวณเงินอัจฉริยะ (Real-time):** มีปุ่มเพิ่ม-ลดจำนวนสินค้า เมื่อกดใช้งาน ยอดสรุปเงินค่าสินค้า ค่าจัดส่ง (จัดส่งฟรีหากมียอดซื้อครบ 300 บาท) และยอดรวมทั้งหมดจะเปลี่ยนตามทันทีอย่างถูกต้อง
+3. **ระบบตรวจสอบและกรอกข้อมูลครบถ้วน:** บังคับกรอกชื่อ เบอร์โทรศัพท์ และที่อยู่จัดส่ง และมีปุ่มลาก/เลือกอัปโหลดรูปภาพสลิปใบโอนเงินพร้อมแสดงภาพตัวอย่าง
+4. **ฟีเจอร์สรุปออเดอร์เพื่อส่งต่อ (Copy to Clipboard):** เมื่อกดสั่งซื้อสำเร็จ ระบบจะเปิดหน้าจอบิลและรวบรวมข้อความสรุปออเดอร์ให้โดยอัตโนมัติ สำหรับคัดลอกไปส่งทาง LINE ให้คุณตรวจสอบได้ทันทีโดยไม่มีข้อผิดพลาด!
+
+คุณสามารถนำไฟล์ `popme_order_form.html` นี้ไปอัปโหลดขึ้นเว็บโฮสติ้งฟรี (เช่น GitHub Pages, Vercel, Netlify) หรือใช้เปิดทำงานจากเครื่องของคุณโดยตรงเพื่อทดลองใช้งานจริงได้เลยครับ!
